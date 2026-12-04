@@ -355,5 +355,5 @@ const fmtQ = (q, u) => { try { const b = E.toBase(q, u); return b.dim === 'pc' ?
 
 document.querySelectorAll('nav.tab button').forEach(b => b.onclick = () => { location.hash = b.dataset.t === 'home' ? '' : b.dataset.t; });
 addEventListener('hashchange', render);
-(async () => { if (!PIN) return login(); try { await load(); render(); } catch (e) { if (e.message === 'bad pin') { ls.del('sl_pin'); login(); } else login('連線失敗：' + e.message); } })();
+(async () => { if (!PIN) PIN = ''; try { await load(); render(); } catch (e) { if (e.message === 'bad pin') { ls.del('sl_pin'); login(); } else login('連線失敗：' + e.message); } })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
