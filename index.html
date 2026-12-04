@@ -48,7 +48,7 @@ button{font:15px "Noto Sans TC",sans-serif;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 th{font-weight:500;color:var(--mute);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left;white-space:normal;min-width:5.5em}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:6em}
 td.tx{white-space:normal;min-width:7.5em;text-align:left;font-size:12px}
 tr:last-child td{border-bottom:0}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
@@ -90,6 +90,11 @@ ul.li{margin:6px 0 0;padding-left:18px}ul.li li{margin:3px 0}
 .seg button{border:0;background:none;border-radius:8px;min-height:36px;font-size:13px;color:var(--mute)}
 .seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .hide{display:none!important}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.seg.seg3{grid-template-columns:repeat(2,1fr)}
+.ck{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}.ck input{width:20px;height:20px;flex:none}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}.sheet .card{width:100%;max-width:560px;margin:0 auto}
+select{appearance:auto}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:40;text-align:center}
 @media print{nav.tab,.sec,.noprint{display:none!important}section.hide{display:block!important}details{break-inside:avoid}details:not([open])>.in{display:block}}
 </style></head><body>

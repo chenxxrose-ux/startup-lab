@@ -25,7 +25,8 @@ const common = {
     { name: '清潔用品、手套', amount: 400, tag: 'est' },
     { name: '意外責任險（攤）', amount: 300, tag: 'tbd' },
   ],
-  daysPerMonth: 26, wagePerHour: 196, ramp: [0.6, 0.8, 0.9],
+  daysPerMonth: 26, startDate: '2027-01-01', tax: { existingMonthly: 0 }, ramp: [0.6, 0.8, 0.9],
+  limits: { perOrderMins: 0.75, sellCapPerHour: 24, peakShare: 0.4, marketMax: 75, maxHours: 12 },
   openTime: '06:30', closeTime: '11:00',
   energyTag: 'est',
 };
@@ -45,7 +46,7 @@ const startup = [
   { name: '首批冷凍蒸餃、醬料、包材', amount: 5000, tag: 'est' },
   { name: '健康檢查（公立醫院）', amount: 600, tag: 'tbd' },
   { name: '價目表、招牌', amount: 800, tag: 'est' },
-  { name: '攤位押金（可退）', amount: 6000, tag: 'tbd' },
+  { name: '攤位押金（可退）', amount: 6000, tag: 'tbd', refund: true },
 ];
 
 // 方案 A：批發冷凍蒸餃（一籠 10 顆）
@@ -54,20 +55,21 @@ export const wholesaleModel = {
   product: {
     name: '蒸餃一籠 10 顆（批發冷凍）', price: 60,
     ingredients: [
-      { name: '冷凍蒸餃（批發）', pack: { qty: 50, unit: '顆' }, packPrice: 140, use: { qty: 10, unit: '顆' }, loss: 0.02, tag: 'tbd', note: '一包 50 顆。', shelf: '−18°C 冷凍 6 個月內', basis: '批發價未公開；好市多零售水餃 2.66 元/顆，業務用蒸餃推估 2.5–3.5 元/顆' },
+      { name: '冷凍蒸餃（批發）', pack: { qty: 50, unit: '顆' }, packPrice: 140, use: { qty: 10, unit: '顆' }, loss: 0.02, storable: true, spoil: 0.01, tag: 'tbd', note: '一包 50 顆；沒蒸的可冷凍保存，只有蒸好沒賣掉的才報廢。', shelf: '−18°C 冷凍 6 個月內', basis: '批發價未公開；好市多零售水餃 2.66 元/顆，業務用蒸餃推估 2.5–3.5 元/顆' },
       sauce,
     ],
     packaging: pkg, energyPerUnit: 1.4,
   },
   equipment: equipBase, startupOther: startup,
   scenarios: { bad: { sold: 20, prep: 24 }, cons: { sold: 35, prep: 38 }, base: { sold: 50, prep: 53 }, good: { sold: 75, prep: 78 } },
+  policy: { mode: 'stock', keep: 3 },
   tasks: [
     { id: 'p1', day: 'prev', name: '盤點冷凍存貨、確認進貨', mins: 15, hands: true },
     { id: 'p2', day: 'prev', name: '調沾醬（3 天一次，平均每天）', mins: 5, hands: true },
     { id: 'd1', name: '冷凍蒸餃裝保冷箱、裝車', mins: 15, hands: true },
     { id: 'd2', name: '出門、騎到攤位', mins: 15, hands: true, after: ['d1'] },
     { id: 'd3', name: '擺攤、點火煮水', mins: 15, hands: true, after: ['d2'] },
-    { id: 'd4', name: '先蒸第一輪 6 籠', mins: 15, hands: false, after: ['d3'] },
+    { id: 'd4', name: '先蒸第一輪 6 籠', mins: 15, hands: false, attend: true, after: ['d3'], note: '人要在攤位顧火' },
     { id: 's1', during: 'sell', name: '邊賣邊蒸', note: '兩組蒸鍋輪流，每 15 分鐘最多 6 籠' },
     { id: 's2', during: 'sell', name: '10:30 後只蒸現點的', note: '減少蒸好沒賣掉的報廢' },
     { id: 'a1', day: 'after', name: '收攤、裝車回家', mins: 20, hands: true },
@@ -112,21 +114,22 @@ export const dumpling = {
     { text: '冷凍蒸餃批發價 2.8 元/顆（未查到公開批發價）', tag: 'tbd' },
     { text: '一個人做；一個月做 26 天', tag: 'est' },
     { text: '攤位租金每月 6,000 元', tag: 'tbd' },
-    { text: '自己的合理薪資用基本工資時薪 196 元計', tag: 'ok' },
+    { text: '自己的時間成本用最低工資時薪計（預定 2027 年開業：205 元）；這是機會成本比較基準，不是法定要付給自己的薪水', tag: 'ok' },
     { text: '沒蒸的冷凍蒸餃可以留到隔天，只有蒸好沒賣掉的算報廢', tag: 'est' },
     { text: '五甲自強二路已有洪記蒸餃（評論近 2,000 則），擺攤位置要避開', tag: 'ok' },
   ],
-  tax: '基準情境每月營業額約 7.8 萬，低於目前報導的 8 萬起徵點，暫列 0 元【待確認】。',
+  tax: '依每個情境的每月營業額自動計算：未達 10 萬免稅，10–20 萬查定 1%。在現有攤位加賣時要和原本營業額合併【待確認】。',
   scenarioNote: '單位是「籠」（10 顆）。慘淡：位置不好、跟老店正面競爭；保守：開業前幾個月；基準：有固定位置；樂觀：搭配豆漿、學校或市場口。',
   weekRest: '每週休一天。',
   model: wholesaleModel,
   capacity: { ok: true, text: '冷凍蒸餃蒸 12–15 分鐘；兩組 30cm 三層蒸鍋每 15 分鐘最多 6 籠，一小時約 24 籠。基準一天 50 籠、尖峰一小時約 20 籠，剛好夠；樂觀情境尖峰約 30 籠會排隊 10 分鐘以上，要加第 3 組蒸鍋。' },
   stock: ['冷凍蒸餃：最低方案每 2 天叫一次貨放家裡冷凍庫；有臥式冷凍櫃後一週叫一次。安全庫存 1 天量。', '冷凍品帶到攤位要放保冷箱＋冰寶，只帶當天的量。', '沾醬：一次調 3 天份冷藏。', '紙盒、醬料杯：一次買 1–2 週。', '蒸好沒賣掉的：不能再冷凍回去賣，當天處理掉。'],
   recipe: {
-    name: '蒸餃（自己包的版本，給方案 B 與試作用）', base: 10, cap: 30,
+    name: '蒸餃（自己包的版本，初始試作配方）', base: 10, cap: 30, portionG: 250,
+    spec: { portion: '一籠 10 顆，每顆生重約 25g（皮 9g＋餡 16g）', batch: '30cm 三層蒸鍋一次 3 籠（30 顆）', containers: '30cm 蒸籠 ×3 層、餡料盆 5 公升、餃子盤', trialCost: 30 },
     items: [
       { name: '豬絞肉', qty: 1000, unit: 'g', kind: 'main' }, { name: '高麗菜（擠水後）', qty: 600, unit: 'g', kind: 'main' }, { name: '餃子皮', qty: 100, unit: '片', kind: 'main' },
-      { name: '醬油', qty: 40, unit: 'g', kind: 'season' }, { name: '鹽', qty: 8, unit: 'g', kind: 'season' }, { name: '白胡椒、香油', qty: 20, unit: 'g', kind: 'season' }, { name: '蔥薑水', qty: 150, unit: 'ml', kind: 'liquid' },
+      { name: '醬油', qty: 40, unit: 'g', kind: 'sauce' }, { name: '鹽', qty: 8, unit: 'g', kind: 'salt' }, { name: '白胡椒、香油', qty: 20, unit: 'g', kind: 'spice' }, { name: '蔥薑水', qty: 150, unit: 'ml', kind: 'liquid' },
     ],
     steps: ['高麗菜切碎，加少許鹽抓勻 10 分鐘，擠乾水分。', '絞肉加鹽、醬油往同方向攪拌到有黏性，分次打入蔥薑水。', '拌入高麗菜、胡椒、香油，冷藏 30 分鐘。', '每片皮放約 16g 內餡（10g 肉＋6g 菜），捏摺成蒸餃。', '排盤冷凍，或冷藏當天蒸。', '水滾後上籠：冷凍 12–15 分鐘、冷藏 8–10 分鐘，蒸到內餡中心溫度 75°C 以上。'],
     safety: ['生肉與熟食用不同砧板、夾子。', '內餡當天包完；包好的冷藏 1 天內蒸完，或直接冷凍。', '冷凍品維持 −18°C；運送用保冷箱。', '蒸好放攤上，室溫超過 2 小時不賣。', '戴不透水手套；手不同時碰錢和食物。'],
@@ -180,7 +183,7 @@ export const dumpling = {
       { title: '找貨與盲測', when: '第 1 週', items: ['向 2–3 家批發商拿樣品。', '家人＋熟客盲測，選一款。', '記錄：蒸幾分鐘、一顆幾克、每顆成本。'] },
       { title: '7 天試賣', when: '第 2 週', items: ['在自己攤位早市加賣，每天帶 20 籠（200 顆）。', '每天記：賣幾籠、幾點賣完、蒸好剩幾籠、工作多久。', '看尖峰一小時最多賣幾籠，確認蒸鍋夠不夠。'] },
       { title: '14 天改善', when: '第 3–4 週', items: ['試 60 vs 65 元。', '試加賣豆漿（提高客單價）。', '依資料決定要不要買第二組蒸鍋、冷凍櫃。'] },
-      { title: '30 天評估', when: '第 5–6 週', items: ['看每小時收入有沒有超過 196 元。', '決定正式擺攤、繼續兼賣、或停止。'] },
+      { title: '30 天評估', when: '第 5–6 週', items: ['看每小時收入有沒有超過最低工資時薪（2027 年 205 元）。', '決定正式擺攤、繼續兼賣、或停止。'] },
     ],
     up: ['連續 5 天 10:00 前賣完。', '每天穩定 30 籠以上。', '熟客回購（同一個人一週來 2 次以上）。'],
     down: ['蒸好沒賣掉超過 3 籠。', '連續 3 天賣不到 15 籠。'],
@@ -194,6 +197,28 @@ export const dumpling = {
     { name: '攤位用火', level: '中', text: '市場能不能用瓦斯爐要先確認。' },
   ],
 };
+
+
+const addOn = {
+  removeFixed: ['攤位租金', '機車油資', '意外責任險（攤）'],
+  ownEquip: ['二手攤車', '雙口快速爐＋20kg 瓦斯桶（含押桶）', '折疊桌、遮陽傘'],
+  removeStartup: ['攤位押金（可退）', '價目表、招牌'],
+  removeTasks: ['d2'],
+  set: { sellShared: true, 'tax.existingMonthly': 100000, existingWork: [{ name: '原本滷味攤黃昏市場（時間待確認）', from: '15:00', to: '19:30' }], 'schedOpt.prevFrom': '20:00' },
+};
+export const dumplingModes = [
+  { key: 'A', name: '現有滷味攤早市加賣', patch: addOn, note: '瓦斯爐、攤車用現有的；營業時間本來就在攤位，只多算出餐時間。銷量沿用獨立擺攤的估計，沒有加高。', tbd: ['市場管委會是否允許加賣蒸餃、能否多開一個爐', '早市人手是否夠（蒸餃要顧火）', '原本攤位營業額是否已超過起徵點（已保守假設超過）', '黃昏市場收攤時間（以 19:30 估）'] },
+  { key: 'B', name: '借用既有設備與廚房', patch: null, note: '批發蒸餃不需要廚房；只要家裡冷凍庫放得下 2 天的量。', tbd: ['家裡冷凍庫空間'] },
+  { key: 'C', name: '預訂自取（LINE 熟客群）', patch: { ...addOn, set: { ...addOn.set, policy: { mode: 'order' } }, mulSold: 0.5 }, note: '接單才蒸，不報廢；只有熟客預訂，銷量先抓一半。', tbd: ['熟客群人數與預訂率'] },
+  { key: 'D', name: '短期試賣（2–4 週）', patch: null, note: '見「試賣停損」：自家攤位每天 20 籠，最多約 NT$5,600。', tbd: [] },
+  { key: 'E', name: '獨立租攤（目前研究的主方案）', patch: {}, note: '租攤位、買二手攤車與瓦斯爐。', tbd: ['攤位地點、租金、押金'] },
+  { key: 'F', name: '小型店面', patch: null, note: '鳳山手工老店多，店面租金沒有資料，不計算。', tbd: ['店面租金'] },
+];
+export const dumplingPlans = [
+  { key: 'addon', name: '現有攤位加賣', patch: addOn, why: '最低資金、最少新增工時' },
+  { key: 'min', name: '最低資金（不買冷凍櫃、每 2 天叫貨）', patch: { set: { equipTier: 'min' } }, why: '省冷凍櫃與第 3 組蒸鍋' },
+  { key: 'price', name: '加價到 65 元（銷量少 10%）', patch: { set: { 'product.price': 65 }, mulSold: 0.9 }, why: '同業 60–80 元；銷量下降 10% 是保守假設' },
+];
 
 export function dumplingChecks(a, aSelf, M) {
   const b = a.sc.base;

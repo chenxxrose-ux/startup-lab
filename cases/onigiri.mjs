@@ -39,11 +39,11 @@ export const onigiri = {
     { text: '鳳山同類 35–50 元，取中間 40 元', tag: 'ok' },
     { text: '一個人做；一個月做 26 天（每週休一天）', tag: 'est' },
     { text: '攤位租金每月 6,000 元（市場或騎樓，實際要看地點）', tag: 'tbd' },
-    { text: '自己的合理薪資用基本工資時薪 196 元計', tag: 'ok' },
+    { text: '自己的時間成本用最低工資時薪計（預定 2027 年開業：205 元）；這是機會成本比較基準，不是法定要付給自己的薪水', tag: 'ok' },
     { text: '銷量沒有實際人流資料，四種情境是推估，試賣後用實際紀錄校正', tag: 'est' },
     { text: '用 3 台 20 人份營業用電子鍋一次煮好（標準配置）', tag: 'est' },
   ],
-  tax: '基準情境每月營業額約 9 萬上下，接近起徵點；超過時由國稅局查定、稅率 1%；本研究保守先列每月 900 元【待確認】。',
+  tax: '依每個情境的每月營業額自動計算：未達 10 萬免稅，10–20 萬查定 1%。獨立擺攤以本攤營業額判斷；在現有攤位加賣時要和原本營業額合併【待確認】。',
   scenarioNote: '慘淡：位置不好、沒有熟客；保守：開業前幾個月；基準：有固定位置與部分熟客；樂觀：學校或市場口、口碑出來。剩貨份數依「多備一點避免斷貨」推估。',
   weekRest: '每週休一天（建議配合市場公休）。',
   model: {
@@ -55,9 +55,10 @@ export const onigiri = {
       { name: '手機網路、雜支', amount: 600, tag: 'est' },
       { name: '清潔用品、手套', amount: 400, tag: 'est' },
       { name: '意外責任險（攤）', amount: 300, tag: 'tbd' },
-      { name: '營業稅（國稅局查定 1%，保守先算）', amount: 900, tag: 'tbd' },
     ],
-    daysPerMonth: 26, wagePerHour: 196,
+    daysPerMonth: 26, startDate: '2027-01-01', tax: { existingMonthly: 0 },
+    policy: { mode: 'buffer' },
+    limits: { perOrderMins: 1, peakShare: 0.4, marketMax: 130, maxHours: 12 },
     equipment: [
       { name: '營業用電子鍋 20 人份 ×2', price: 7720, lifeMonths: 36, must: 'must', spec: '尚朋堂 SC-3600 3,860 元/台', capacity: '每台一次約 35 顆份', tag: 'ok', src: 'cooker' },
       { name: '第 3 台營業用電子鍋', price: 3860, lifeMonths: 36, must: 'must', tier: ['std', 'pro'], spec: '少這台要多煮一輪，起床提早約 55 分鐘', capacity: '35 顆份', tag: 'ok', src: 'cooker' },
@@ -75,7 +76,7 @@ export const onigiri = {
       { name: '首批食材、包材', amount: 3000, tag: 'est' },
       { name: '健康檢查（公立醫院）', amount: 600, tag: 'tbd' },
       { name: '價目表、招牌', amount: 800, tag: 'est' },
-      { name: '攤位押金（可退）', amount: 6000, tag: 'tbd' },
+      { name: '攤位押金（可退）', amount: 6000, tag: 'tbd', refund: true },
     ],
     scenarios: { bad: { sold: 35, prep: 70 }, cons: { sold: 60, prep: 80 }, base: { sold: 90, prep: 100 }, good: { sold: 130, prep: 140 } },
     ramp: [0.6, 0.8, 0.9],
@@ -103,11 +104,12 @@ export const onigiri = {
   capacity: { ok: true, text: '一顆約 1 分鐘，一小時最多約 60 顆。基準情境一天 90 顆、尖峰一小時約 36 顆，一個人來得及，但會排隊 3–5 分鐘。3 台 20 人份電子鍋一輪約 105 顆份的飯，基準備 100 顆夠用；樂觀情境 140 顆要煮第二輪（要多一台保溫桶，或請人支援）。' },
   stock: ['米：30kg 一包，基準用量約一週半用完，一次買一包，保留 3 天安全量。', '肉鬆、調味料：久放，兩週買一次。', '油條：每天早上取貨或前一天傍晚訂，不囤。', '蛋：每 2–3 天買一盤，冷藏。', '菜脯、酸菜：一次炒 2–3 天份，冷藏，不要超過 3 天。', '剩下的飯：低於 60°C 超過 2 小時就丟，不要隔天再賣。', '剩的滷蛋：冷藏，隔天優先用；第三天丟。'],
   recipe: {
-    name: '傳統飯糰（商用）', base: 10, cap: 35,
+    name: '傳統飯糰（商用，初始試作配方）', base: 10, cap: 35, portionG: 180,
+    spec: { portion: '每顆熟飯 170–190g＋配料約 45g', batch: '一台 20 人份電子鍋一次約 35 顆份（約 1.6kg 生米）', containers: '不鏽鋼雙層保溫飯桶 1 個（約 12 公升）、配料盒 6 格', trialCost: 10 },
     items: [
       { name: '白米', qty: 450, unit: 'g', kind: 'main' }, { name: '圓糯米（泡水 8 小時）', qty: 450, unit: 'g', kind: 'main' }, { name: '水（混煮）', qty: 900, unit: 'ml', kind: 'liquid' },
       { name: '油條', qty: 4, unit: '條', kind: 'main' }, { name: '肉鬆', qty: 150, unit: 'g', kind: 'main' }, { name: '菜脯（炒好）', qty: 100, unit: 'g', kind: 'main' },
-      { name: '酸菜（炒好）', qty: 100, unit: 'g', kind: 'main' }, { name: '滷蛋', qty: 5, unit: '顆', kind: 'main' }, { name: '醬油膏', qty: 30, unit: 'g', kind: 'season' }, { name: '白胡椒、糖（炒配料用）', qty: 10, unit: 'g', kind: 'season' },
+      { name: '酸菜（炒好）', qty: 100, unit: 'g', kind: 'main' }, { name: '滷蛋', qty: 5, unit: '顆', kind: 'main' }, { name: '醬油膏', qty: 30, unit: 'g', kind: 'sauce' }, { name: '白胡椒、糖（炒配料用）', qty: 10, unit: 'g', kind: 'spice' },
     ],
     steps: ['前一晚：糯米洗淨泡水冷藏 8 小時；白米洗好瀝乾冷藏。', '菜脯泡水 10 分鐘去鹹、擠乾，乾鍋炒香再加少許油、糖、白胡椒；酸菜同樣洗過擠乾再炒。', '蛋冷水下鍋煮 9 分鐘，泡冷水剝殼，滷 30 分鐘後關火浸泡 30 分鐘。', '當天：糯米與白米混合，水量約米重 1 倍，電子鍋正常煮，跳起後燜 10 分鐘。', '飯翻鬆、倒入保溫桶，蓋濕布，溫度保持 60°C 以上。', '包法：保鮮膜上鋪布巾，放 180g 熱飯壓平 → 油條 → 菜脯 → 酸菜 → 肉鬆 → 半顆滷蛋，捲起捏緊成橢圓。'],
     safety: ['飯在保溫桶要 60°C 以上；開賣前與之後每小時量一次。', '配料放保冷箱，建議 7°C 以下。', '戴不透水手套、口罩；手不能同時碰錢和食物，收錢用行動支付或零錢盒自取。', '保溫桶低於 60°C 就算室溫：2 小時內賣完，剩的丟掉。', '滷蛋冷藏，2 天內用完。'],
@@ -164,9 +166,9 @@ export const onigiri = {
       { title: '試吃與定價', when: '第 1 週', items: ['做 30 顆，送給市場熟客試吃，問「這樣一顆你願意付 35、40 還是 45？」', '記錄回答，至少 20 人。'] },
       { title: '7 天試賣', when: '第 2 週', items: ['在自己攤位早市時段加賣，每天備 40 顆。', '每天記：賣幾顆、幾點賣完、剩幾顆、花多少錢、做了多久。', '賣完的時間比數量更重要：09:00 前賣完就加量。'] },
       { title: '14 天改善', when: '第 3–4 週', items: ['依 7 天資料調整備貨量（系統會自動建議）。', '試加價 5 元或加蛋版，看銷量變化。', '決定要不要買營業用電子鍋。'] },
-      { title: '30 天評估', when: '第 5–6 週', items: ['看「實際 vs 預估」：每小時收入有沒有超過 196 元。', '決定正式擺攤、繼續兼賣、或停止。'] },
+      { title: '30 天評估', when: '第 5–6 週', items: ['看「實際 vs 預估」：每小時收入有沒有超過最低工資時薪（2027 年 205 元）。', '決定正式擺攤、繼續兼賣、或停止。'] },
     ],
-    up: ['連續 5 天在 09:00 前賣完。', '剩貨率低於 10%。', '每小時收入超過 196 元。'],
+    up: ['連續 5 天在 09:00 前賣完。', '剩貨率低於 10%。', '每小時收入超過最低工資時薪（2027 年 205 元）。'],
     down: ['連續 3 天剩超過 30%。', '10:00 才賣一半。'],
     stop: ['30 天平均每天賣不到 30 顆。', '扣掉食材後每小時收入低於 120 元，且加價、換位置都試過。', '身體撐不住凌晨起床。'],
   },
@@ -179,6 +181,30 @@ export const onigiri = {
   ],
 };
 
+
+// 經營模式比較（P1-07）與自動改善方案（P2-12）：用 patch 改模型，由引擎重算
+const addOn = {
+  removeFixed: ['攤位租金', '機車油資', '意外責任險（攤）'],
+  ownEquip: ['二手攤車（含玻璃罩）', '瓦斯爐＋鍋（滷蛋、炒配料）', '折疊桌、遮陽傘'],
+  removeStartup: ['攤位押金（可退）', '價目表、招牌'],
+  removeTasks: ['d5'],
+  set: { sellShared: true, 'tax.existingMonthly': 100000, existingWork: [{ name: '原本滷味攤黃昏市場（時間待確認）', from: '15:00', to: '19:30' }], 'schedOpt.prevFrom': '20:00' },
+};
+export const onigiriModes = [
+  { key: 'A', name: '現有滷味攤早市加賣', patch: addOn, note: '不用新租金、攤車；營業時間本來就在攤位，只多算出餐時間。銷量沿用獨立擺攤的估計，沒有加高。', tbd: ['市場管委會是否允許加賣飯糰', '早市時段能不能多一個人手／是否影響滷味出餐', '原本攤位營業額是否已超過起徵點（已保守假設超過，加賣部分課 1%）', '黃昏市場收攤時間（以 19:30 估）'] },
+  { key: 'B', name: '借用既有設備與廚房', patch: null, note: '和 A 共用：電子鍋、瓦斯爐、冰箱用家裡現有的；若要借別人的營業廚房，租金與時段沒有資料，未計算。', tbd: ['可借用的廚房與費用'] },
+  { key: 'C', name: '預訂自取（LINE 熟客群）', patch: { ...addOn, set: { ...addOn.set, policy: { mode: 'order' } }, mulSold: 0.5 }, note: '前一天接單，做多少賣多少，不報廢；但只有熟客會預訂，銷量先抓獨立擺攤的一半。', tbd: ['熟客群人數與預訂率'] },
+  { key: 'D', name: '短期試賣（2–4 週）', patch: null, note: '見「試賣停損」：在自家攤位每天 40 顆、不買設備，最多約 NT$7,800。', tbd: [] },
+  { key: 'E', name: '獨立租攤（目前研究的主方案）', patch: {}, note: '租攤位、買二手攤車、全部自己來。', tbd: ['攤位地點、租金、押金'] },
+  { key: 'F', name: '小型店面', patch: null, note: '租金與裝潢太重，沒有鳳山店面租金資料，不計算；等加賣或擺攤驗證後再研究。', tbd: ['店面租金'] },
+];
+export const onigiriPlans = [
+  { key: 'addon', name: '現有攤位加賣', patch: addOn, why: '最低資金、最少新增工時' },
+  { key: 'min', name: '最低資金（2 台電子鍋）', patch: { set: { equipTier: 'min', 'tasks.6.cap': 70, 'tasks.6.name': '2 台電子鍋煮飯（煮＋燜，分兩輪）' } }, why: '少買一台電子鍋與保溫設備，但要多煮一輪' },
+  { key: 'lazy', name: '最省工（滷蛋買現成）', patch: { removeTasks: ['p3', 'p4', 'p6'], set: { 'product.ingredients.6.packPrice': 270, 'product.ingredients.6.name': '現成滷蛋（向滷味批發買）' } }, why: '前一晚少 1 小時；每半顆約多 1.8 元【待確認】' },
+  { key: 'price', name: '加價到 45 元（銷量少 10%）', patch: { set: { 'product.price': 45 }, mulSold: 0.9 }, why: '同業 35–50 元；銷量下降 10% 是保守假設，要試賣驗證' },
+];
+
 // 研究後重新檢查（建置時由引擎結果填入數字）
 export function onigiriChecks(a) {
   const b = a.sc.base;
@@ -187,7 +213,7 @@ export function onigiriChecks(a) {
     { q: '售價符不符合市場', ok: true, result: '鳳山同類 35–50 元，40 元在中間。' },
     { q: '銷量有沒有高估', ok: b.sold <= 100, result: `基準每天 ${b.sold} 顆，一小時尖峰約 ${Math.round(b.sold * 0.4)} 顆；老店有排隊，但新攤要時間累積熟客，前 3 個月已打折計算。` },
     { q: '成本有沒有漏算', ok: true, result: '已含食材耗損、未售出報廢、包材、水電瓦斯、租金、油資、雜支、保險、設備折舊；營業稅保守先列每月 900 元（待國稅局確認）。' },
-    { q: '自己的人工有沒有算', ok: b.trueProfit >= 0, result: `每天工作 ${a.sched.workHours.toFixed(1)} 小時；以時薪 196 元計，基準情境扣完自己薪水每月 ${E_money(b.monthTrue)}。` },
+    { q: '自己的人工有沒有算', ok: b.trueProfit >= 0, result: `每天工作 ${a.sched.workHours.toFixed(1)} 小時；以時薪計，基準情境扣完自己薪水每月 ${E_money(b.monthTrue)}。` },
     { q: '備料時間合不合理', ok: !a.sched.tooEarly, result: `${a.sched.wake} 起床、${a.sched.finish} 下班；煮飯的等待時間不算工時，只算實際動手的時間。` },
     { q: '設備容量夠不夠', ok: true, result: '3 台 20 人份電子鍋一輪約 105 顆份，基準 100 顆夠；樂觀情境要煮第二輪。' },
     { q: '現金流安不安全', ok: a.sc.bad.month >= 0, result: `慘淡情境每月 ${E_money(a.sc.bad.month)}；週轉金建議留 ${E_money(a.workingCapital)}。` },
