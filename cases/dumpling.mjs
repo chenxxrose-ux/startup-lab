@@ -137,7 +137,7 @@ export const dumpling = {
   makeBuy: [{
     item: '蒸餃自己包，還是買批發冷凍',
     options: [
-      { way: '批發冷凍蒸餃', model: wholesaleModel, note: '一籠賣 60 元，晚上不用包' },
+      { way: '批發冷凍蒸餃', model: 'main', note: '一籠賣 60 元，晚上不用包' },
       { way: '自己包（買現成皮）', model: selfModel, note: '一籠賣 70 元，晚上要包 2 小時以上' },
       { way: '完全自製（自己擀皮）', cost: '再省約 5 元/籠', hours: '再多約 1.5 小時', note: '一個人不建議' },
       { way: 'OEM 代工自家口味', cost: '待詢價', hours: '0', note: '最低訂購量通常很大，驗證成功後再談' },

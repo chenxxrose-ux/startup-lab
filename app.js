@@ -19,7 +19,7 @@ function toast(msg) { const d = document.createElement('div'); d.className = 'to
 
 const TAG = { ok: ['已查證', 't-ok'], est: ['合理推估', 't-est'], tbd: ['待確認', 't-tbd'] };
 const tag = t => t && TAG[t] ? `<span class="tag ${TAG[t][1]}">${TAG[t][0]}</span>` : '';
-const VERD = { go: ['建議進行小規模試賣', 'go'], adj: ['調整經營模式後再試賣', 'adj'], data: ['資料不足，暫不建議投入資金', 'data'], no: ['不建議創業', 'no'] };
+const VERD = { go: ['建議進行小規模試賣', 'go', '可以小規模試賣'], adj: ['調整經營模式後再試賣', 'adj', '調整後再試賣'], data: ['資料不足，暫不建議投入資金', 'data', '資料不足'], no: ['不建議創業', 'no', '不建議'] };
 
 // ---------- 登入 ----------
 function login(err) {
@@ -68,14 +68,15 @@ function home() {
 function card(p) {
   const a = A(p); if (!a) return '';
   const b = a.sc.base, v = VERD[p.data.verdict?.code] || VERD.data;
-  return `<a class="card pj" href="#p/${p.id}"><div class="row"><b>${esc(p.data.title)}</b><span class="tag ${v[1] === 'go' ? 't-ok' : v[1] === 'no' ? 't-tbd' : 't-est'}">${v[0].slice(0, 8)}</span></div>
-  <div class="grid3"><div class="kpi"><span>每月可賺</span><b>${M(b.month)}</b></div><div class="kpi"><span>每小時</span><b>${M(b.perHour)}</b></div><div class="kpi"><span>起床</span><b>${a.sched.wake}</b></div></div>
+  return `<a class="card pj" href="#p/${p.id}"><div class="row"><b>${esc(p.data.title)}</b><span class="tag ${v[1] === 'go' ? 't-ok' : v[1] === 'no' ? 't-tbd' : 't-est'}">${v[2]}</span></div>
+  <div class="row" style="margin-top:8px;align-items:flex-end"><span class="sm mute">每月可帶回家</span><span class="v" style="font-size:24px">${M(b.month)}</span></div>
+  <div class="grid3" style="margin-top:8px"><div class="kpi"><span>每小時</span><b>${M(b.perHour)}</b></div><div class="kpi"><span>起床</span><b>${a.sched.wake}</b></div><div class="kpi"><span>準備資金</span><b>${M(a.sugFund)}</b></div></div>
   <p class="xs mute">基準情境・研究版本 v${p.version}・${new Date(p.updated_at).toLocaleDateString('zh-TW')}</p></a>`;
 }
 
 // ---------- 專案 ----------
 const SECS = [['sum', '結論'], ['cost', '成本'], ['scn', '獲利情境'], ['day', '每日排程'], ['buy', '備料採購'], ['recipe', '食譜流程'], ['make', '自製或批發'], ['sup', '供應商'], ['eq', '設備預算'], ['mkt', '市場競爭'], ['law', '法規食安'], ['trial', '試賣停損'], ['risk', '風險檢查'], ['log', '營運紀錄'], ['src', '資料來源']];
-function project(p) {
+function project(p, cur = 'sum') {
   const a = A(p), d = p.data, m = a.m, b = a.sc.base, u = a.unit, v = VERD[d.verdict?.code] || VERD.data;
   const S = {};
   S.sum = `<div class="card verdict ${v[1]}"><span class="xs mute">AI 最終建議</span><div class="vt">${v[0]}</div><p class="sm">${esc(d.verdict?.text || '')}</p></div>
@@ -156,9 +157,10 @@ function project(p) {
   ${r.small ? `<div class="note"><b>小批量試作</b><br>${esc(r.small)}</div>` : ''}</div>` : '';
 
   // 自製或批發
-  S.make = (d.makeBuy || []).length ? d.makeBuy.map(x => `<div class="card"><b>${esc(x.item)}</b><div class="scroll"><table style="margin-top:8px"><tr><th>方式</th><th>每份成本</th><th>每天工時</th><th>每小時收入</th><th>每月帶回家</th></tr>
-  ${x.options.map(o => { const ra = o.model ? E.analyze(o.model) : null; return `<tr><td>${esc(o.way)}${o.tag ? ' ' + tag(o.tag) : ''}<div class="xs mute">${esc(o.note || '')}</div></td><td>${ra ? M(ra.unit.total) : esc(o.cost || '—')}</td><td>${ra ? E.round(ra.sc.base.hours, 1) + ' 時' : esc(o.hours || '—')}</td><td>${ra ? M(ra.sc.base.perHour) : '—'}</td><td>${ra ? M(ra.sc.base.month) : '—'}</td></tr>`; }).join('')}</table></div>
-  <p class="sm"><b>建議：</b>${esc(x.pick)}</p></div>`).join('') : '<p class="mute">這個項目沒有自製／批發的選擇。</p>';
+  S.make = (d.makeBuy || []).length ? d.makeBuy.map(x => `<div class="card"><b>${esc(x.item)}</b>
+  ${x.options.map(o => { const ra = o.model === 'main' ? a : o.model ? E.analyze(o.model) : null; return `<div style="padding:12px 0 2px;border-top:1px solid var(--line);margin-top:12px"><div class="row"><b class="sm">${esc(o.way)}</b>${o.tag ? tag(o.tag) : ''}</div><p class="xs mute">${esc(o.note || '')}</p>
+  ${ra ? `<div class="grid2"><div class="kpi"><span>每份成本</span><b>${M(ra.unit.total)}</b></div><div class="kpi"><span>每天工時</span><b>${E.round(ra.sc.base.hours, 1)} 小時</b></div><div class="kpi"><span>每小時收入</span><b>${M(ra.sc.base.perHour)}</b></div><div class="kpi"><span>每月帶回家</span><b>${M(ra.sc.base.month)}</b></div></div>` : `<p class="sm">成本：${esc(o.cost || '—')}・工時：${esc(o.hours || '—')}</p>`}</div>`; }).join('')}
+  <div class="note"><b>建議：</b>${esc(x.pick)}</div></div>`).join('') : '<p class="mute">這個項目沒有自製／批發的選擇。</p>';
 
   // 供應商
   S.sup = `${(d.suppliers || []).map(s => `<div class="card"><div class="row"><b>${esc(s.name)}</b>${tag(s.tag)}</div><p class="sm">${esc(s.kind)}</p>${s.addr ? `<p class="sm mute">${esc(s.addr)}</p>` : ''}${s.phone ? `<p class="sm"><a href="tel:${esc(s.phone.replace(/[^0-9+]/g, ''))}">${esc(s.phone)}</a></p>` : ''}<p class="sm">${esc(s.items)}</p>${s.url ? `<p class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></p>` : ''}</div>`).join('')}
@@ -168,7 +170,7 @@ function project(p) {
   const eqAll = m.equipment;
   const tierSum = t => eqAll.filter(x => !x.tier || x.tier.includes(t)).reduce((s, x) => s + (x.owned ? 0 : x.price), 0);
   const MUST = { must: '必須買', later: '可以延後', used: '可買二手', skip: '初期不建議', owned: '已有可沿用' };
-  S.eq = `<div class="card"><div class="grid3" style="margin-top:0"><div class="kpi"><span>最低成本</span><b>${M(tierSum('min'))}</b></div><div class="kpi"><span>標準配置</span><b>${M(tierSum('std'))}</b></div><div class="kpi"><span>效率提升</span><b>${M(tierSum('pro'))}</b></div></div>
+  S.eq = `<div class="card"><div class="row"><span>最低成本方案</span><span class="v">${M(tierSum('min'))}</span></div><div class="row" style="margin-top:6px"><span><b>標準配置</b>（本研究採用）</span><span class="v">${M(tierSum('std'))}</span></div><div class="row" style="margin-top:6px"><span>效率提升方案</span><span class="v">${M(tierSum('pro'))}</span></div>
   <p class="sm">本研究用「標準配置」。另加開辦費 ${M(m.startupOther)}、週轉金 ${M(a.workingCapital)}，合計建議準備 <b>${M(a.sugFund)}</b>。</p></div>
   <div class="card"><table><tr><th>設備</th><th>價格</th><th>分類</th></tr>${eqAll.map(x => `<tr><td>${esc(x.name)} ${tag(x.tag)}<div class="xs mute">${esc(x.spec || '')}${x.capacity ? '・' + esc(x.capacity) : ''}</div></td><td>${x.owned ? '已有' : M(x.price)}</td><td class="sm">${MUST[x.must] || ''}<div class="xs mute">${(x.tier || ['min', 'std', 'pro']).map(t => ({ min: '最低', std: '標準', pro: '效率' }[t])).join('/')}</div></td></tr>`).join('')}
   ${(m.startupOther || []).length ? '' : ''}</table>
@@ -204,10 +206,15 @@ function project(p) {
   <div class="noprint" style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="exp">匯出 JSON</button><button class="btn ghost" onclick="print()">列印／存 PDF</button><button class="btn ghost" id="rerun">重新研究</button></div>`;
 
   return `<button class="back noprint" onclick="location.hash=''">‹ 研究</button><h1>${esc(d.title)}</h1><p class="sm mute" style="margin-top:-6px">${esc(d.subtitle || '')}</p>
-  <div class="sec noprint">${SECS.map(([k, n]) => `<a href="#p/${p.id}/${k}">${n}</a>`).join('')}</div>
-  ${SECS.map(([k, n]) => S[k] ? `<section id="s-${k}"><h2>${n}</h2>${S[k]}</section>` : '').join('')}`;
+  <div class="sec noprint">${SECS.map(([k, n]) => `<a href="#p/${p.id}/${k}" class="${k === cur ? 'on' : ''}" data-k="${k}">${n}</a>`).join('')}</div>
+  ${SECS.map(([k, n]) => S[k] ? `<section id="s-${k}" class="${k === cur ? '' : 'hide'}"><h2>${n}</h2>${S[k]}</section>` : '').join('')}
+  ${nextSec(p, cur)}`;
 }
 
+function nextSec(p, cur) {
+  const i = SECS.findIndex(x => x[0] === cur), n = SECS[i + 1];
+  return n ? `<a class="btn ghost full noprint" style="margin-top:16px" href="#p/${p.id}/${n[0]}">下一頁：${n[1]} ›</a>` : '';
+}
 // ---------- 營運紀錄 ----------
 function logSection(p, a) {
   const logs = p.logs || [], c = E.calibrate(a.m, logs.map(x => ({ ...x, left: x.leftover })));
@@ -239,7 +246,7 @@ function compare() {
   const txt = [['體力負擔', 'stamina'], ['製作難度', 'difficulty'], ['庫存風險', 'stockRisk'], ['報廢風險', 'wasteRisk'], ['單人可行', 'solo']];
   return `<h1>創業項目比較</h1><p class="sm mute">都用基準情境。</p><div class="card"><div class="scroll"><table><tr><th></th>${ps.map(p => `<th>${esc(p.data.short || p.data.title)}</th>`).join('')}</tr>
   ${rows.map(([n, f]) => `<tr><td>${n}</td>${ps.map(p => `<td>${f(A(p))}</td>`).join('')}</tr>`).join('')}
-  ${txt.map(([n, k]) => `<tr><td>${n}</td>${ps.map(p => `<td>${esc(p.data.traits?.[k] || '—')}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+  ${txt.map(([n, k]) => `<tr><td>${n}</td>${ps.map(p => `<td class="tx">${esc(p.data.traits?.[k] || '—')}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
 }
 
 // ---------- 反向搜尋 ----------
@@ -315,9 +322,11 @@ function render() {
   if (h[0] === 'p') {
     const p = DB.projects.find(x => x.id === h[1]);
     if (!p || !A(p)) { app.innerHTML = '<p class="mute">找不到這份研究。</p>'; return; }
-    app.innerHTML = project(p);
+    const cur = SECS.some(x => x[0] === h[2]) ? h[2] : 'sum';
+    app.innerHTML = project(p, cur);
     bindProject(p);
-    if (h[2]) { const el = document.getElementById('s-' + h[2]); el && el.scrollIntoView(); } else window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+    const on = document.querySelector('.sec a.on'); on && on.scrollIntoView({ inline: 'center', block: 'nearest' });
     return;
   }
   app.innerHTML = h[0] === 'compare' ? compare() : h[0] === 'find' ? find() : h[0] === 'log' ? logPage() : home();

@@ -184,11 +184,14 @@ export function schedule(tasks, units, openTime, closeTime) {
   const afterRows = after.order.map(x => ({ ...x, at: close + x.start, to: close + x.end }));
   const finish = close + after.span;
   const sellMins = close - open;
+  // 前一天的準備：最晚 19:00 開始，而且要在睡前 30 分鐘做完
+  const sleepAt = wake - 7 * 60 + 1440;
+  const prevStart = Math.min(hm('19:00'), sleepAt - 30 - prev.span);
   const workHours = (day.hands + sellMins + after.hands) / 60;     // 當日實際工作（等待時間不算）
   const prevHours = prev.hands / 60;
   return {
     wake: clock(wake), startPrep: clock(startPrep), open: openTime, close: closeTime, finish: clock(finish),
-    prev: prev.order.map(x => ({ ...x, at: hm('19:00') + x.start, to: hm('19:00') + x.end })),
+    prev: prev.order.map(x => ({ ...x, at: prevStart + x.start, to: prevStart + x.end })).sort((a, b) => a.at - b.at),
     day: day.order.map(shift), during, after: afterRows,
     prepSpanMins: day.span, handsMins: day.hands, waitMins: sum(day.order.filter(x => !x.hands).map(x => x.mins)),
     workHours: workHours + prevHours, todayHours: workHours, prevHours,
@@ -290,8 +293,8 @@ export function calibrate(m, logs) {
   const wasteRate = prep > 0 ? left / prep : 0;
   const fixedDay = m.fixedMonthly_total / m.daysPerMonth;
   const net = rev - buy - fixedDay;
-  // 樣本越多越相信實際：權重 n/(n+7)
-  const w = n / (n + 7);
+
+  const w = n / (n + 1); // 實際資料優先：1 天 50%、3 天 75%、7 天 88%
   const est = m.scenarios.base;
   return {
     n, sold, left, rev, buy, hours, net, perHour: hours ? net / hours : null, actualUnitCost, wasteRate, weight: w,
