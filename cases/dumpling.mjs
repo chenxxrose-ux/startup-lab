@@ -226,7 +226,7 @@ export function dumplingChecks(a, aSelf, M) {
     { q: '食材價格合不合理', ok: false, result: `冷凍蒸餃批發價查不到公開資料，用 2.8 元/顆推估（零售水餃 2.66 元/顆），每籠食材 ${a.unit.food.toFixed(1)} 元，是最需要先詢價的數字。` },
     { q: '售價符不符合市場', ok: true, result: '鳳山 60–80 元/10 顆，批發品取 60 元。' },
     { q: '銷量有沒有高估', ok: b.sold <= 60, result: `基準每天 ${b.sold} 籠；對手強，前 3 個月已打折計算。` },
-    { q: '成本有沒有漏算', ok: true, result: '含醬料、包材、瓦斯、租金、油資、雜支、保險、設備折舊；營業稅待確認。' },
+    { q: '成本有沒有漏算', ok: true, result: '含醬料、包材、瓦斯、租金、油資、雜支、保險、設備折舊；營業稅依每月營業額自動算（未達 10 萬免稅，待確認）。' },
     { q: '自己的人工有沒有算', ok: b.trueProfit >= 0, result: `批發方案每天工作 ${a.sched.workHours.toFixed(1)} 小時；自己包要 ${aSelf.sched.workHours.toFixed(1)} 小時，每小時收入 ${M(aSelf.sc.base.perHour)}，低於批發方案 ${M(b.perHour)}。` },
     { q: '備料時間合不合理', ok: !a.sched.tooEarly, result: `批發方案 ${a.sched.wake} 起床；自己包前一晚要包約 ${Math.round(aSelf.sc.base.prep * 2.5 / 60 * 10) / 10} 小時。` },
     { q: '設備容量夠不夠', ok: true, result: '兩組蒸鍋一小時約 24 籠，基準尖峰約 20 籠夠用；樂觀情境要第 3 組。' },
