@@ -1,0 +1,1 @@
+{ "name": "startup-lab", "private": true, "type": "module", "scripts": { "test": "node test/engine.test.mjs && node test/cases.test.mjs && node test/business.test.mjs", "build:cases": "node cases/build.mjs" } }
